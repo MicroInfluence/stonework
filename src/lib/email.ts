@@ -1,4 +1,4 @@
-import { InquiryRecord } from "./db";
+import type { InquiryRecord } from "./db";
 import {
   INQUIRY_TYPE_OPTIONS,
   VISITOR_CATEGORY_OPTIONS,

@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { checkRateLimit, insertInquiry } from "@/lib/db";
+import { checkRateLimit, hasLocalDatabase, insertInquiry } from "@/lib/db";
 import { sendInquiryNotificationEmail } from "@/lib/email";
 import {
   INQUIRY_TYPE_OPTIONS,
@@ -36,22 +36,30 @@ function generateReferenceCode(): string {
 
 export async function POST(request: NextRequest) {
   const ipHash = hashIp(getClientIp(request));
-  const rateLimit = checkRateLimit(`inquiry:ip:${ipHash}`, 5, 15 * 60 * 1000);
+  const useLocalDb = hasLocalDatabase();
 
-  if (!rateLimit.allowed) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error:
-          "Too many inquiries submitted from your connection. Please wait a few minutes or call 07065327077 directly.",
-      },
-      {
-        status: 429,
-        headers: {
-          "Retry-After": String(rateLimit.retryAfterSeconds),
-        },
-      }
+  if (useLocalDb) {
+    const rateLimit = checkRateLimit(
+      `inquiry:ip:${ipHash}`,
+      5,
+      15 * 60 * 1000
     );
+
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Too many inquiries submitted from your connection. Please wait a few minutes or call 07065327077 directly.",
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(rateLimit.retryAfterSeconds),
+          },
+        }
+      );
+    }
   }
 
   let rawBody: unknown;
@@ -122,17 +130,19 @@ export async function POST(request: NextRequest) {
     createdAt: new Date().toISOString(),
   };
 
-  try {
-    insertInquiry(record);
-  } catch {
-    return NextResponse.json(
-      {
-        ok: false,
-        error:
-          "We could not save your inquiry right now. Please try again or reach us at 07065327077.",
-      },
-      { status: 500 }
-    );
+  if (useLocalDb) {
+    try {
+      insertInquiry(record);
+    } catch {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "We could not save your inquiry right now. Please try again or reach us at 07065327077.",
+        },
+        { status: 500 }
+      );
+    }
   }
 
   const emailResult = await sendInquiryNotificationEmail(record);

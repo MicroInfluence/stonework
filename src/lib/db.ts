@@ -1,6 +1,31 @@
 import fs from "node:fs";
 import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
+
+interface NodeSqliteModule {
+  DatabaseSync: new (location: string) => DatabaseSync;
+}
+
+function loadNodeSqlite(): NodeSqliteModule | null {
+  if (
+    typeof (globalThis as Record<string, unknown>).WebSocketPair !==
+    "undefined"
+  ) {
+    return null;
+  }
+  const getBuiltin = (
+    process as unknown as { getBuiltinModule?: (id: string) => unknown }
+  ).getBuiltinModule;
+  if (typeof getBuiltin === "function") {
+    const mod = getBuiltin("node:sqlite") as NodeSqliteModule | undefined;
+    if (mod?.DatabaseSync) return mod;
+  }
+  return null;
+}
+
+export function hasLocalDatabase(): boolean {
+  return loadNodeSqlite() !== null;
+}
 
 export interface RateLimitResult {
   allowed: boolean;
@@ -53,8 +78,13 @@ function initSchema(db: DatabaseSync): void {
  * Opens or returns the shared SQLite database instance (parameterized & D1-portable schema).
  */
 export function getDatabase(dbPathOverride?: string): DatabaseSync {
+  const sqlite = loadNodeSqlite();
+  if (!sqlite) {
+    throw new Error("Local SQLite is unavailable in this runtime.");
+  }
+
   if (dbPathOverride) {
-    const customDb = new DatabaseSync(dbPathOverride);
+    const customDb = new sqlite.DatabaseSync(dbPathOverride);
     initSchema(customDb);
     return customDb;
   }
@@ -65,7 +95,7 @@ export function getDatabase(dbPathOverride?: string): DatabaseSync {
   fs.mkdirSync(dataDir, { recursive: true });
   const defaultPath = path.join(dataDir, "stoneworks.sqlite");
 
-  const db = new DatabaseSync(defaultPath);
+  const db = new sqlite.DatabaseSync(defaultPath);
   db.exec("PRAGMA journal_mode = WAL;");
   initSchema(db);
   cachedDb = db;
