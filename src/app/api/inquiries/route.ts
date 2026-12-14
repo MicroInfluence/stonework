@@ -1,32 +1,13 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { checkRateLimit, hasLocalDatabase, insertInquiry } from "@/lib/db";
+import { getClientIp, hashIp } from "@/lib/auth";
+import { checkRateLimit, insertInquiry } from "@/lib/db";
 import { sendInquiryNotificationEmail } from "@/lib/email";
 import {
   INQUIRY_TYPE_OPTIONS,
   inquirySchema,
   sanitizeRawInquiryBody,
 } from "@/lib/validators/inquiry";
-
-function getClientIp(request: NextRequest): string {
-  const cfIp = request.headers.get("cf-connecting-ip")?.trim();
-  if (cfIp) return cfIp;
-
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  if (forwardedFor) {
-    const first = forwardedFor.split(",")[0]?.trim();
-    if (first) return first;
-  }
-
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
-
-  return "unknown";
-}
-
-function hashIp(ip: string): string {
-  return crypto.createHash("sha256").update(ip).digest("hex").slice(0, 24);
-}
 
 function generateReferenceCode(): string {
   const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, "");
@@ -36,12 +17,11 @@ function generateReferenceCode(): string {
 
 export async function POST(request: NextRequest) {
   const ipHash = hashIp(getClientIp(request));
-  const useLocalDb = hasLocalDatabase();
 
-  if (useLocalDb) {
-    const rateLimit = checkRateLimit(
+  try {
+    const rateLimit = await checkRateLimit(
       `inquiry:ip:${ipHash}`,
-      5,
+      6,
       15 * 60 * 1000
     );
 
@@ -60,6 +40,15 @@ export async function POST(request: NextRequest) {
         }
       );
     }
+  } catch {
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          "Service temporarily unavailable. Please try again or call 07065327077 directly.",
+      },
+      { status: 500 }
+    );
   }
 
   let rawBody: unknown;
@@ -130,19 +119,17 @@ export async function POST(request: NextRequest) {
     createdAt: new Date().toISOString(),
   };
 
-  if (useLocalDb) {
-    try {
-      insertInquiry(record);
-    } catch {
-      return NextResponse.json(
-        {
-          ok: false,
-          error:
-            "We could not save your inquiry right now. Please try again or reach us at 07065327077.",
-        },
-        { status: 500 }
-      );
-    }
+  try {
+    await insertInquiry(record);
+  } catch {
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          "We could not save your inquiry right now. Please try again or reach us at 07065327077.",
+      },
+      { status: 500 }
+    );
   }
 
   const emailResult = await sendInquiryNotificationEmail(record);

@@ -14,6 +14,13 @@
       "service": "stonework"
     }
   ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "stoneworks-db",
+      "database_id": "b8d3da11-9c01-4fac-a045-cdc4d2257bef"
+    }
+  ],
   "observability": {
     "enabled": true,
     "traces": {

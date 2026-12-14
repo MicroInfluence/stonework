@@ -15,11 +15,20 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
 }
 
 export function proxy(request: NextRequest) {
-  if (SCANNER_PROBE_PATTERN.test(request.nextUrl.pathname)) {
+  const pathname = request.nextUrl.pathname;
+
+  if (SCANNER_PROBE_PATTERN.test(pathname)) {
     return applySecurityHeaders(new NextResponse("Not Found", { status: 404 }));
   }
 
-  return applySecurityHeaders(NextResponse.next());
+  const response = applySecurityHeaders(NextResponse.next());
+
+  if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    response.headers.set("Cache-Control", "private, no-store");
+  }
+
+  return response;
 }
 
 export const config = {
