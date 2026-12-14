@@ -7,6 +7,13 @@ import { COMPANY } from "@/config/company";
 export const metadata: Metadata = {
   title: "Projects & Capabilities",
   description: `Representative infrastructure, medical supply, and social impact capabilities of ${COMPANY.legalName}.`,
+  alternates: { canonical: "/projects" },
+  openGraph: {
+    title: `Projects & Capabilities | ${COMPANY.legalName}`,
+    description: `Representative infrastructure, medical supply, and social impact capabilities of ${COMPANY.legalName}.`,
+    url: "/projects",
+    images: [{ url: "/images/og-cover.jpg", width: 1200, height: 630 }],
+  },
 };
 
 export default function ProjectsPage() {

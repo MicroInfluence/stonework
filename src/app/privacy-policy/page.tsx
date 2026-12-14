@@ -6,6 +6,7 @@ import { COMPANY } from "@/config/company";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: `Privacy Policy for ${COMPANY.legalName} (${COMPANY.rcNumber}).`,
+  alternates: { canonical: "/privacy-policy" },
 };
 
 export default function PrivacyPolicyPage() {

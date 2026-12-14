@@ -29,6 +29,19 @@ export async function generateMetadata({
   return {
     title: service.title,
     description: `${service.title} by ${COMPANY.legalName} in Nigeria. ${service.shortDescription}`,
+    alternates: { canonical: `/services/${service.slug}` },
+    openGraph: {
+      title: `${service.title} | ${COMPANY.legalName}`,
+      description: `${service.title} by ${COMPANY.legalName} in Nigeria. ${service.shortDescription}`,
+      url: `/services/${service.slug}`,
+      images: [{ url: service.image, width: 960, height: 640, alt: service.imageAlt }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${service.title} | ${COMPANY.legalName}`,
+      description: service.shortDescription,
+      images: [service.image],
+    },
   };
 }
 

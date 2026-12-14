@@ -7,6 +7,13 @@ import { COMPANY } from "@/config/company";
 export const metadata: Metadata = {
   title: "Empowerment & Community Hub",
   description: `Community empowerment, vocational skills training, women & youth entrepreneurship, and NGO partnerships by ${COMPANY.legalName}.`,
+  alternates: { canonical: "/empowerment" },
+  openGraph: {
+    title: `Empowerment & Community Hub | ${COMPANY.legalName}`,
+    description: `Community empowerment, vocational skills training, women & youth entrepreneurship, and NGO partnerships by ${COMPANY.legalName}.`,
+    url: "/empowerment",
+    images: [{ url: "/images/og-cover.jpg", width: 1200, height: 630 }],
+  },
 };
 
 export default function EmpowermentPage() {

@@ -6,6 +6,7 @@ import { COMPANY } from "@/config/company";
 export const metadata: Metadata = {
   title: "Terms of Use",
   description: `Terms of Use for the official digital portal of ${COMPANY.legalName} (${COMPANY.rcNumber}).`,
+  alternates: { canonical: "/terms-of-use" },
 };
 
 export default function TermsOfUsePage() {

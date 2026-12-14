@@ -9,5 +9,5 @@ export function getSiteUrl(): string {
     return configured.replace(/\/$/, "");
   }
 
-  return "http://localhost:3000";
+  return "https://swhil.microinfluence.com.ng";
 }

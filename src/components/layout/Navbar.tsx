@@ -40,6 +40,11 @@ export function Navbar() {
     };
   }, []);
 
+  const closeMobileMenu = () => {
+    setMobileOpen(false);
+    setMobileServicesOpen(false);
+  };
+
   const navLinkClass = (active: boolean) =>
     `inline-flex items-center border-b-2 py-2 text-sm font-medium transition-colors ${
       active
@@ -191,7 +196,8 @@ export function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "Close menu" : "Open navigation menu"}
             aria-expanded={mobileOpen}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-hairline bg-surface text-ink lg:hidden"
+            aria-controls="mobile-nav-drawer"
+            className="inline-flex h-11 w-11 cursor-pointer touch-manipulation items-center justify-center rounded-lg border border-hairline bg-surface text-ink lg:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -200,21 +206,24 @@ export function Navbar() {
 
       {/* Clean Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-hairline bg-canvas lg:hidden">
+        <div
+          id="mobile-nav-drawer"
+          className="relative z-50 border-t border-hairline bg-canvas shadow-lg lg:hidden"
+        >
           <nav
             className="container-site max-h-[80vh] space-y-1 overflow-y-auto py-5"
             aria-label="Mobile Navigation"
           >
             <Link
               href="/"
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMobileMenu}
               className="block rounded-xl px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface"
             >
               Home
             </Link>
             <Link
               href="/about"
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMobileMenu}
               className="block rounded-xl px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface"
             >
               About
@@ -225,7 +234,7 @@ export function Navbar() {
                 type="button"
                 onClick={() => setMobileServicesOpen((prev) => !prev)}
                 aria-expanded={mobileServicesOpen}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface"
+                className="flex w-full cursor-pointer touch-manipulation items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface"
               >
                 <span>Services</span>
                 <ChevronDown
@@ -238,7 +247,7 @@ export function Navbar() {
                 <div className="mt-1 ml-3 space-y-1 border-l-2 border-gold pl-3">
                   <Link
                     href="/services"
-                    onClick={() => setMobileOpen(false)}
+                    onClick={closeMobileMenu}
                     className="block rounded-lg px-2.5 py-1.5 text-xs font-semibold text-bronze-deep hover:bg-surface"
                   >
                     All Services
@@ -247,7 +256,7 @@ export function Navbar() {
                     <Link
                       key={svc.slug}
                       href={`/services/${svc.slug}`}
-                      onClick={() => setMobileOpen(false)}
+                      onClick={closeMobileMenu}
                       className="block rounded-lg px-2.5 py-1.5 text-xs text-slate-body hover:bg-surface hover:text-ink"
                     >
                       {svc.title}
@@ -259,21 +268,21 @@ export function Navbar() {
 
             <Link
               href="/projects"
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMobileMenu}
               className="block rounded-xl px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface"
             >
               Projects
             </Link>
             <Link
               href="/empowerment"
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMobileMenu}
               className="block rounded-xl px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface"
             >
               Empowerment
             </Link>
             <Link
               href="/contact"
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMobileMenu}
               className="block rounded-xl px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface"
             >
               Contact

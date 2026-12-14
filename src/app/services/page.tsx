@@ -7,6 +7,13 @@ import { COMPANY } from "@/config/company";
 export const metadata: Metadata = {
   title: "Our Services",
   description: `Explore all 7 core services of ${COMPANY.legalName}: Roads, Buildings, Erosion Control, Medical Equipment Supply, General Contracts, Consultancy, and Empowerment Programs.`,
+  alternates: { canonical: "/services" },
+  openGraph: {
+    title: `Our Services | ${COMPANY.legalName}`,
+    description: `Explore all 7 core services of ${COMPANY.legalName}: Roads, Buildings, Erosion Control, Medical Equipment Supply, General Contracts, Consultancy, and Empowerment Programs.`,
+    url: "/services",
+    images: [{ url: "/images/og-cover.jpg", width: 1200, height: 630 }],
+  },
 };
 
 export default function ServicesPage() {
